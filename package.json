@@ -1,0 +1,110 @@
+{
+  "name": "svn-history",
+  "displayName": "SVN History",
+  "description": "활성 파일의 SVN 리비전 목록 + 리비전별 변경 파일 목록 + diff (개인용, svn-scm 보조)",
+  "version": "0.1.2",
+  "publisher": "dwk",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "SCM Providers"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "views": {
+      "svnActivity": [
+        {
+          "id": "svnHistoryView",
+          "name": "History+",
+          "when": "config.svn.enabled"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "svnHistory.refresh",
+        "title": "Refresh",
+        "category": "SVN History",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "svnHistory.copyRevision",
+        "title": "Copy revision number",
+        "category": "SVN History"
+      },
+      {
+        "command": "svnHistory.copyMessage",
+        "title": "Copy message",
+        "category": "SVN History"
+      },
+      {
+        "command": "svnHistory.diffWithLocal",
+        "title": "Diff with local",
+        "category": "SVN History"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "svnHistory.refresh",
+          "when": "view == svnHistoryView",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "svnHistory.copyRevision",
+          "when": "view == svnHistoryView && viewItem == commit"
+        },
+        {
+          "command": "svnHistory.copyMessage",
+          "when": "view == svnHistoryView && viewItem == commit"
+        },
+        {
+          "command": "svnHistory.diffWithLocal",
+          "when": "view == svnHistoryView && viewItem == commit"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "SVN History",
+      "properties": {
+        "svnHistory.svnPath": {
+          "type": "string",
+          "default": "svn",
+          "description": "svn 실행 파일 경로"
+        },
+        "svnHistory.logLength": {
+          "type": "number",
+          "default": 50,
+          "description": "한 번에 불러올 리비전 개수"
+        },
+        "svnHistory.encoding": {
+          "type": "string",
+          "default": "utf8",
+          "description": "diff 파일 내용 디코딩 인코딩 (예: utf8, cp949, euc-kr)"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --minify",
+    "watch": "npm run build -- --sourcemap --watch",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --no-dependencies --no-yarn"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^4.5.0",
+    "iconv-lite": "^0.6.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.75.0",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.5.0"
+  }
+}
